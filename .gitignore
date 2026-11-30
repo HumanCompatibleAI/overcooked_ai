@@ -176,3 +176,9 @@ node_modules/
 
 # Ignore copied overcooked_ai directory in server
 src/overcooked_demo/server/overcooked_ai/
+/.ppo-deps/
+/.demo-deps/
+/.demo-web/
+/results/human-play/
+/results/ppo/smoke*/
+!/results/ppo/main/performance.png

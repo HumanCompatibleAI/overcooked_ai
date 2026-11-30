@@ -1,0 +1,9 @@
+{
+  "layout": "cramped_room",
+  "horizon": 200,
+  "parent": "results/ppo/main/policy.pt",
+  "episodes": 480,
+  "seed": 31,
+  "penalty": 1.0,
+  "lr": 0.00015
+}
