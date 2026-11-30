@@ -143,3 +143,14 @@ The raw data used during BC training is >100 MB, which makes it inconvenient to 
 ## Further Issues and questions ❓
 
 If you have issues or questions, you can contact [Micah Carroll](https://micahcarroll.github.io) at mdc@berkeley.edu.
+
+## Our CSCE 642 project implementation — play with the trained PPO chef
+
+We trained a PyTorch PPO chef in self-play on **Cramped Room** and fine-tuned it using kitchen situations from human play. The demo defaults to `results/ppo/human-v2/policy.pt`. You control the blue chef and the policy controls the green chef. To compare against the original self-play chef, restart with `bash play-ppo.sh --model main`.
+
+1. On the configured course computer, open Git Bash in this repository (branch `ppo_implementation`) and run `bash play-ppo.sh`. Leave the terminal open while playing.
+2. Open [the local game](http://127.0.0.1:5050/). Choose **Human Keyboard Input** for Player 1, **ClassPPO** for Player 2, and **cramped_room**. The default round is 30 seconds.
+3. Leave **Collect Data?** checked to record the round, then click **Create Game**. Use the **arrow keys** to move or face a station and **Space** to interact. Put three onions in the pot to start cooking. When the soup is ready, pick up a dish, interact with the pot, then interact with the serving station to score.
+4. Let the timer finish to save the round. Click **Create Game** to play again. Press **Ctrl+C** in Git Bash when finished.
+
+With these settings, new recordings go in `results/human-play/<model>/cramped_room/Old/HA/<timestamp>/result.pkl`. Each includes both players' actions, the kitchen state before each move, and the team score. Restart a running demo and refresh the browser to change checkpoints. The model stays fixed during play. See the [original experiment](docs/experiment_report.md) and [human-trial fine-tuning results](docs/human_trials.md).

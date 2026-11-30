@@ -7,10 +7,8 @@ from queue import Empty, Full, LifoQueue, Queue
 from threading import Lock, Thread
 from time import time
 
-import ray
 from utils import DOCKER_VOLUME, create_dirs
 
-from human_aware_rl.rllib.rllib import load_agent
 from overcooked_ai_py.mdp.actions import Action, Direction
 from overcooked_ai_py.mdp.overcooked_env import OvercookedEnv
 from overcooked_ai_py.mdp.overcooked_mdp import OvercookedGridworld
@@ -466,8 +464,10 @@ class OvercookedGame(Game):
             self.npc_state_queues[player_one_id] = LifoQueue()
         # Always kill ray after loading agent, otherwise, ray will crash once process exits
         # Only kill ray after loading both agents to avoid having to restart ray during loading
-        if ray.is_initialized():
-            ray.shutdown()
+        if any(p.lower().startswith("rllib") for p in (playerZero, playerOne)):
+            import ray
+            if ray.is_initialized():
+                ray.shutdown()
 
         if kwargs["dataCollection"]:
             self.write_data = True
@@ -636,6 +636,8 @@ class OvercookedGame(Game):
         self.score = 0
         self.threads = []
         for npc_policy in self.npc_policies:
+            if hasattr(self.npc_policies[npc_policy], "bind_kitchen"):
+                self.npc_policies[npc_policy].bind_kitchen(self.mdp)
             self.npc_policies[npc_policy].reset()
             self.npc_state_queues[npc_policy].put(self.state)
             t = Thread(target=self.npc_policy_consumer, args=(npc_policy,))
@@ -672,8 +674,14 @@ class OvercookedGame(Game):
         return obj_dict
 
     def get_policy(self, npc_id, idx=0):
+        if os.environ.get("CLASS_PPO_CHECKPOINT"):
+            if npc_id != "ClassPPO":
+                raise ValueError("Choose ClassPPO as the computer chef")
+            from class_ppo_agent import DemoChef
+            return DemoChef(os.environ["CLASS_PPO_CHECKPOINT"], idx)
         if npc_id.lower().startswith("rllib"):
             try:
+                from human_aware_rl.rllib.rllib import load_agent
                 # Loading rllib agents requires additional helpers
                 fpath = os.path.join(AGENT_DIR, npc_id, "agent")
                 fix_bc_path(fpath)

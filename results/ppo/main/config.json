@@ -1,0 +1,9 @@
+{
+  "layout": "cramped_room",
+  "horizon": 200,
+  "episodes": 800,
+  "seed": 7,
+  "partner": "self",
+  "seconds": 134.26599999994505,
+  "checkpoint": "results\\ppo\\main\\policy.pt"
+}

@@ -2,7 +2,7 @@ import os
 from threading import Lock
 
 # this is the mounted volume
-DOCKER_VOLUME = "/app/data"
+DOCKER_VOLUME = os.environ.get("OVERCOOKED_DATA_DIR", "/app/data")
 
 
 class ThreadSafeSet(set):

@@ -18,7 +18,8 @@ from datetime import datetime
 from threading import Lock
 
 import game
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_from_directory
+from pathlib import Path
 from flask_socketio import SocketIO, emit, join_room, leave_room
 from game import Game, OvercookedGame, OvercookedTutorial
 from utils import ThreadSafeDict, ThreadSafeSet
@@ -108,7 +109,8 @@ game._configure(MAX_GAME_LENGTH, AGENT_DIR)
 # Create and configure flask app
 app = Flask(__name__, template_folder=os.path.join("static", "templates"))
 app.config["DEBUG"] = os.getenv("FLASK_ENV", "production") == "development"
-socketio = SocketIO(app, cors_allowed_origins="*", logger=app.config["DEBUG"])
+class_demo = bool(os.environ.get("CLASS_PPO_CHECKPOINT"))
+socketio = SocketIO(app, cors_allowed_origins=None if class_demo else "*", logger=app.config["DEBUG"])
 
 
 # Attach handler for logging errors to file
@@ -362,11 +364,26 @@ def get_agent_names():
 
 @app.route("/")
 def index():
+    if class_demo:
+        return render_template("index.html", agent_names=["ClassPPO"], layouts=["cramped_room"], class_demo=True)
     agent_names = get_agent_names()
     return render_template(
         "index.html", agent_names=agent_names, layouts=LAYOUTS
     )
 
+
+if class_demo:
+    web_libs = Path(__file__).resolve().parents[3] / ".demo-web/node_modules"
+
+    @app.route("/class-assets/<name>")
+    def class_asset(name):
+        files = {
+            "graphics.js": Path(__file__).parent / "graphics/overcooked_graphics_v2.1.js",
+            "socket.io.js": web_libs / "socket.io-client/dist/socket.io.js",
+            "phaser.js": web_libs / "phaser/dist/phaser.min.js",
+        }
+        path = files.get(name)
+        return send_from_directory(path.parent, path.name) if path else ("", 404)
 
 @app.route("/predefined")
 def predefined():
@@ -456,6 +473,8 @@ def creation_params(params):
     #
 
     use_old = False
+    if class_demo:
+        params.update(layouts=["cramped_room"], oldDynamics="on")
     if "oldDynamics" in params and params["oldDynamics"] == "on":
         params["mdp_params"] = {"old_dynamics": True}
         use_old = True
