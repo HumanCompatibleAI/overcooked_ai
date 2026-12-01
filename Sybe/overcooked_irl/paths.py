@@ -11,8 +11,9 @@ def next_run_dir(experiment):
     return run_dir
 
 def next_episode_dir(run_dir):
-    """Create and return experiments/<experiment>/run_XXXX/episode_XXXXXX"""
-    numbers = [int(p.name[8:]) for p in run_dir.glob("episode_*") if p.name[8:].isdigit()]
-    episode_dir = run_dir / f"episode_{max(numbers, default=0) + 1:06d}"
+    """Create and return experiments/<experiment>/run_XXXX/episodes/episode_XXXXXX"""
+    episodes_dir = run_dir / "episodes"
+    numbers = [int(p.name[8:]) for p in run_dir.glob("episodes/episode_*") if p.name[8:].isdigit()]
+    episode_dir = episodes_dir / f"episode_{max(numbers, default=0) + 1:06d}"
     episode_dir.mkdir(parents=True, exist_ok=True)
     return episode_dir

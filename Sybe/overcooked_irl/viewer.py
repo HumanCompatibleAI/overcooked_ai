@@ -5,23 +5,31 @@ from overcooked_ai_py.visualization.state_visualizer import StateVisualizer
 import config as config
 
 
-def run_viewer(trajectory, fps=config.VIEWER_FPS):
+
+def run_viewer(trajectories, game_idx=0, fps=config.VIEWER_FPS):
     pygame.init()
     pygame.key.set_repeat(500, 30)  # hold a key: 0.5s delay, then ~33 steps/s
+    
+    # Might need wrapper later if I use these a lot
+    states = trajectories["ep_states"][game_idx]
+    rewards = trajectories["ep_rewards"][game_idx]
+    grid = trajectories["mdp_params"][game_idx]["terrain"]
+    total_return = int(trajectories["ep_returns"][game_idx])
+    horizon = trajectories["env_params"][game_idx]["horizon"]
 
     viz = StateVisualizer()
     font = pygame.font.SysFont(None, 24)
-    n_steps = len(trajectory.states)
+    n_steps = len(states)
 
     def render(t):
-        return viz.render_state(trajectory.states[t], trajectory.grid)
+        return viz.render_state(states[t], grid)
 
     def draw_hud(screen, t):
-        current_score = int(sum(trajectory.rewards[:t])) if t > 0 else 0
-        time_left = max(0, trajectory.horizon - t)
+        current_score = int(sum(rewards[:t])) if t > 0 else 0
+        time_left = max(0, horizon - t)
         screen.blit(font.render(f"TIME LEFT: {time_left}", True, (255, 255, 255)), (20, 10))
         screen.blit(
-            font.render(f"SCORE: {current_score} / {trajectory.total_return}", True, (255, 255, 255)),
+            font.render(f"SCORE: {current_score} / {total_return}", True, (255, 255, 255)),
             (20, 35),
         )
 

@@ -2,7 +2,7 @@ from overcooked_ai_py.agents.agent import AgentPair, RandomAgent
 
 def create_agent(agent_type):
     if agent_type == "random":
-        return RandomAgent()
+        return RandomAgent(all_actions=True)
 
     elif agent_type == "ddqn":
         raise NotImplementedError

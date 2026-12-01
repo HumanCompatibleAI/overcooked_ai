@@ -6,17 +6,17 @@ from overcooked_ai_py.mdp.overcooked_env import OvercookedEnv
 from overcooked_ai_py.mdp.overcooked_mdp import OvercookedGridworld
 from overcooked_ai_py.visualization.state_visualizer import StateVisualizer
 
-def save_frames(trajectory, out_dir):
+def save_frames(trajectories, out_dir, game_idx=0):
     """Render a trajectory into individual PNG frames."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     StateVisualizer().display_rendered_trajectory(
-        trajectories=trajectory,
+        trajectories=trajectories,
+        trajectory_idx=game_idx,
         img_directory_path=str(out_dir),
         ipython_display=False,
     )
-
     return out_dir
 
 def stitch_gif(frames_dir, gif_name="_trajectory.gif", fps=10):
@@ -32,8 +32,7 @@ def stitch_gif(frames_dir, gif_name="_trajectory.gif", fps=10):
     print(f"GIF saved to: {gif_path}")
     return gif_path
 
-
-def save_gif(trajectory, out_dir, fps=10):
+def save_gif(trajectories, out_dir, fps=10, game_idx=0):
     """Render a trajectory and combine its frames into a GIF."""
-    frames_dir = save_frames(trajectory, out_dir)
+    frames_dir = save_frames(trajectories, out_dir, game_idx=game_idx)
     return stitch_gif(frames_dir, fps=fps)
