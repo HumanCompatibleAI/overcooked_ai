@@ -7,7 +7,7 @@ name = "overcooked_ai"
 version = "2.0.0"
 description = "Cooperative multi-agent environment based on Overcooked"
 readme = "README.md"
-requires-python = ">=3.10,<3.11"
+requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Micah Carroll", email = "mdc@berkeley.edu" }]
 urls = { homepage = "https://github.com/HumanCompatibleAI/overcooked_ai" }
@@ -25,6 +25,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+pytorch = [
+    "pandas",
+    "torch>=2.0",
+]
 harl = [
     "ipykernel",
     "ray[rllib,tune]==2.2",
