@@ -20,12 +20,10 @@
 - (base) showing? Run Conda deactivate
 
 ### TODO: ###
-- {
-    Define the state/observation representation DDQN receives
-    Define the action representation and mapping to Overcooked actions
-    Determine how both players' observations are handled
-    Verify how rewards and terminal states are returned
-}
+- Methodology: {
+    Determine exact state/action spaces per agent.
+    Describe whether I treat it as a Finite-horizon task or Artificial cutoff of a continuing task
+} 
 - Write about using idependent Q-networks and use DTDE instead of CTDE.
 - Looked at PyMARLZOO
 - Check HPC cluster
