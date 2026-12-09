@@ -1,0 +1,31 @@
+### DONE! ###
+- Fixed Python version conflict
+- Repaired pip, created virtual environment
+- Fixed mismatching dependency versions of libraries
+
+- Figured out how to generate game data with 2 random agents
+- Implemented manual stitching of pngs to create a gif
+- Created an interactive viewer in a pygame environment
+- Added HUD to viewer, improved UX with tap/hold of buttons.
+- Restructured code; created file hierarchy
+- Created next run/episode function and improved pathing
+- (Now working in the overcooked_ai env and no longer in base + overcooked_ai)
+- Removed extensive helper functions (episode class). Now using existing trajectory syntax. 
+- Run multiple games at the same time and optionally save frames of 1 game.
+
+### Issues: ###
+- (base) showing? Run Conda deactivate
+
+### TODO: ###
+- Methodology: {
+    Determine exact state/action spaces per agent.
+    Describe whether I treat it as a Finite-horizon task or Artificial cutoff of a continuing task
+} 
+- Write about using idependent Q-networks and use DTDE instead of CTDE.
+- Looked at PyMARLZOO
+- Check HPC cluster
+- Replace random agents with reinforcement learning agents
+- Train on the JaxMARL server
+- Save trajectory
+
+
