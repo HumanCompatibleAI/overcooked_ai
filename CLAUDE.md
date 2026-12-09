@@ -34,10 +34,19 @@ experimental functionality are generally outside the scope
 of this project unless they are dependencies of functionality
 we need.
 
+## Python environment
+
+- The project uses a local Python virtual environment named `.venv`
+  in the repository root.
+- Use this environment when running Python scripts, tests or installing
+  project dependencies.
+- Do not use the global Python installation or another Conda environment.
+- Do not install or upgrade dependencies without discussing it first.
+
 ## Architecture
 - `Sybe/`: My personal working directory, used for experiments, outputs, training results, graphs and visualizations.
 - `Sybe/overcooked_irl/`: Python package containing the project's source code and implementation.
-- Original Overcooked-AI code is maintained separately and should not be modified unless necessary.
+- The original Overcooked-AI code should not be modified unless necessary.
 
 Respect the existing project structure. Do not introduce
 additional top-level source directories without discussion.
@@ -52,6 +61,13 @@ additional top-level source directories without discussion.
 - Verify existing interfaces before making assumptions
   about how the environment works.
 
+## Experiments
+
+- For reproducibility, every experiment run must record its random seed and configuration.
+- Store these in the corresponding run directory:
+  `Sybe/experiments/<experiment_type>/run_<run_id>/`.
+- The configuration should contain all relevant hyperparameters and environment settings needed to reproduce the run.
+
 ## Development guidelines
 - Prefer modular, readable Python code.
 - Keep environment interaction separate from RL algorithms.
@@ -63,6 +79,10 @@ additional top-level source directories without discussion.
 
 ## Working methodology
 - Understand existing code before proposing modifications.
+- For non-trivial tasks, first explain the proposed approach,
+  affected files and important design decisions.
+- Wait for my approval before implementing architectural changes
+  or changes involving multiple modules.
 - Prefer small, incremental changes.
 - Explain important implementation decisions.
 - Add tests for new functionality where appropriate.
