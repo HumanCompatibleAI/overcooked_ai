@@ -515,13 +515,9 @@ class GreedyHumanModel(Agent):
 
             if soup_nearly_ready and not other_has_dish:
                 motion_goals = am.pickup_dish_actions(counter_objects)
-            else:
-                assert len(state.all_orders) == 1 and list(
-                    state.all_orders[0].ingredients
-                ) == ["onion", "onion", "onion"], (
-                    "The current mid level action manager only support 3-onion-soup order, but got orders"
-                    + str(state.all_orders)
-                )
+            elif len(state.all_orders) == 1 and list(
+                state.all_orders[0].ingredients
+            ) == ["onion", "onion", "onion"]:
                 next_order = list(state.all_orders)[0]
                 soups_ready_to_cook_key = "{}_items".format(
                     len(next_order.ingredients)
@@ -538,22 +534,90 @@ class GreedyHumanModel(Agent):
                     )
                 else:
                     motion_goals = am.pickup_onion_actions(counter_objects)
-                # it does not make sense to have tomato logic when the only possible order is 3 onion soup (see assertion above)
-                # elif 'onion' in next_order:
-                #     motion_goals = am.pickup_onion_actions(counter_objects)
-                # elif 'tomato' in next_order:
-                #     motion_goals = am.pickup_tomato_actions(counter_objects)
-                # else:
-                #     motion_goals = am.pickup_onion_actions(counter_objects) + am.pickup_tomato_actions(counter_objects)
+            else:
+                from collections import Counter
+
+                priority_orders = (
+                    list(state.bonus_orders)
+                    if state.bonus_orders
+                    else list(state.all_orders)
+                )
+                all_valid_counts = [
+                    Counter(o.ingredients) for o in state.all_orders
+                ]
+                prio_counts = [
+                    Counter(o.ingredients) for o in priority_orders
+                ]
+                idle_nonempty_pots = self.mlam.mdp.get_partially_full_pots(
+                    pot_states_dict
+                ) + self.mlam.mdp.get_full_but_not_cooking_pots(pot_states_dict)
+
+                cookable_now = []
+                needed_ings = Counter()
+                for pot_pos in idle_nonempty_pots:
+                    soup_obj = state.get_object(pot_pos)
+                    have = Counter(soup_obj.ingredients)
+                    if have in prio_counts or (
+                        len(soup_obj.ingredients) >= Recipe.MAX_NUM_INGREDIENTS
+                        and have in all_valid_counts
+                    ):
+                        cookable_now.append(pot_pos)
+                    else:
+                        for target in prio_counts + all_valid_counts:
+                            if all(have[k] <= target[k] for k in have) and sum(
+                                have.values()
+                            ) < sum(target.values()):
+                                needed_ings += target - have
+                                break
+
+                if cookable_now:
+                    motion_goals = am._get_ml_actions_for_positions(cookable_now)
+                else:
+                    if not needed_ings:
+                        needed_ings = prio_counts[0] if prio_counts else Counter({"onion": 1})
+                    motion_goals = []
+                    if needed_ings["onion"] > 0:
+                        motion_goals += am.pickup_onion_actions(counter_objects)
+                    if needed_ings["tomato"] > 0:
+                        motion_goals += am.pickup_tomato_actions(counter_objects)
+                    if not motion_goals:
+                        motion_goals = (
+                            am.pickup_onion_actions(counter_objects)
+                            + am.pickup_tomato_actions(counter_objects)
+                        )
 
         else:
             player_obj = player.get_object()
 
-            if player_obj.name == "onion":
-                motion_goals = am.put_onion_in_pot_actions(pot_states_dict)
+            if player_obj.name in ("onion", "tomato"):
+                from collections import Counter
 
-            elif player_obj.name == "tomato":
-                motion_goals = am.put_tomato_in_pot_actions(pot_states_dict)
+                valid_counts = [Counter(o.ingredients) for o in state.all_orders]
+                candidate_pots = (
+                    self.mlam.mdp.get_partially_full_pots(pot_states_dict)
+                    + pot_states_dict["empty"]
+                )
+                compatible_pots = []
+                for pot_pos in candidate_pots:
+                    have = (
+                        Counter(state.get_object(pot_pos).ingredients)
+                        if state.has_object(pot_pos)
+                        else Counter()
+                    )
+                    after = have + Counter({player_obj.name: 1})
+                    if any(
+                        all(after[k] <= vc[k] for k in after)
+                        for vc in valid_counts
+                    ):
+                        compatible_pots.append(pot_pos)
+                if compatible_pots:
+                    motion_goals = am._get_ml_actions_for_positions(
+                        compatible_pots
+                    )
+                elif player_obj.name == "onion":
+                    motion_goals = am.put_onion_in_pot_actions(pot_states_dict)
+                else:
+                    motion_goals = am.put_tomato_in_pot_actions(pot_states_dict)
 
             elif player_obj.name == "dish":
                 motion_goals = am.pickup_soup_with_dish_actions(

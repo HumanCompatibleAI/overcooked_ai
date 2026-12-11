@@ -7,7 +7,6 @@ from typing import DefaultDict
 
 import numpy as np
 import pandas as pd
-from numpy.core.numeric import full
 
 from human_aware_rl.human.data_processing_utils import (
     convert_joint_df_trajs_to_overcooked_single,
@@ -62,10 +61,8 @@ def get_human_human_trajectories(
         data_path_to_layouts[curr_data_path].append(layout)
 
     # For each data path, load data once and parse trajectories for all corresponding layouts
-    for data_path in data_path_to_layouts:
-        curr_data = get_trajs_from_data(
-            curr_data_path, layouts=[layout], **kwargs
-        )[0]
+    for dp, dp_layouts in data_path_to_layouts.items():
+        curr_data = get_trajs_from_data(dp, layouts=dp_layouts, **kwargs)[0]
         data = append_trajectories(data, curr_data)
 
     # Return all accumulated data for desired layouts

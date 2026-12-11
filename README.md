@@ -17,7 +17,7 @@ The goal of the game is to deliver soups as fast as possible. Each soup requires
 
 You can **try out the game [here](https://humancompatibleai.github.io/overcooked-demo/)** (playing with some previously trained DRL agents). To play with your own trained agents using this interface, or to collect more human-AI or human-human data, you can use the code [here](https://github.com/HumanCompatibleAI/overcooked_ai/tree/master/src/overcooked_demo). You can find some human-human and human-AI gameplay data already collected [here](https://github.com/HumanCompatibleAI/overcooked_ai/tree/master/src/human_aware_rl/static/human_data).
 
-**NOTE + LOOKING FOR CONTRIBUTORS:** DRL and BC implementations are now deprecated. We used to include code for training BC and PPO agents in the `human_aware_rl` directory. See [this issue](https://github.com/HumanCompatibleAI/overcooked_ai/issues/162) for more details.
+**PyTorch BC & Human-Aware PPO (`human_aware_rl.pytorch`):** Native PyTorch implementations of Behavioral Cloning (`BC`) on the 2019 human gameplay datasets and Self-Play / Human-Aware `PPO` (`PPO_SP` and `PPO_BC`) are available in `src/human_aware_rl/pytorch` (replacing the deprecated TensorFlow / RLlib stack from [Issue #162](https://github.com/HumanCompatibleAI/overcooked_ai/issues/162)).
 
 This benchmark was build in the context of a 2019 paper: *[On the Utility of Learning about Humans for Human-AI Coordination](https://arxiv.org/abs/1910.05789)*. Also see our [blog post](https://bair.berkeley.edu/blog/2019/10/21/coordination/).
 
@@ -134,12 +134,47 @@ See this [notebook](Overcooked%20Tutorial.ipynb) for a quick guide on getting st
 
 The raw data used during BC training is >100 MB, which makes it inconvenient to distribute via git. The code uses pickled dataframes for training and testing, but in case one needs to original data it can be found [here](https://drive.google.com/drive/folders/1aGV8eqWeOG5BMFdUcVoP2NHU_GFPqi57?usp=share_link) 
 
-## Deprecated: Behavior Cloning and Reinforcement Learning 
+## PyTorch Behavioral Cloning, Human-Aware PPO, and Official Checkpoint Loaders (`human_aware_rl.pytorch`)
 
+`src/human_aware_rl/pytorch` provides self-contained PyTorch implementations of Behavioral Cloning (`BCNetwork`, `PyTorchBCAgent`, `train_bc_model`) on the 2019/2020 human-human trial datasets, PPO (`ActorCritic`, `PyTorchPPOAgent`, `train_ppo_overcooked`) supporting Self-Play (`PPO_SP`) and Human-Aware training (`PPO_BC`), and zero-TensorFlow / zero-Ray loaders (`load_official_rllib_agent`, `load_official_bc_agent`) for all 15 official pre-trained BAIR checkpoints in `src/overcooked_demo/server/static/assets/agents/`:
 
+```python
+from human_aware_rl.pytorch import (
+    PyTorchBCAgent,
+    PyTorchPPOAgent,
+    load_official_bc_agent,
+    load_official_rllib_agent,
+    train_bc_model,
+    train_ppo_overcooked,
+)
+from overcooked_ai_py.agents.agent import AgentPair
+from overcooked_ai_py.agents.benchmarking import AgentEvaluator
 
+# 1. Load pre-trained official BAIR PPO_SP, PPO_BC, and BC checkpoints directly into PyTorch:
+ae = AgentEvaluator.from_layout_name({"layout_name": "cramped_room", "old_dynamics": True}, {"horizon": 400})
+ae.evaluate_agent_pair(
+    AgentPair(
+        load_official_rllib_agent("cramped_room", mode="bc"),
+        load_official_bc_agent("cramped_room"),
+    ),
+    num_games=5,
+)
 
+# 2. Or train new BC and Human-Aware PPO policies from scratch in PyTorch:
+bc_train_model, bc_train_meta = train_bc_model("cramped_room", dataset_type="train", epochs=100)
+bc_test_model, bc_test_meta = train_bc_model("cramped_room", dataset_type="test", epochs=100)
 
+ppo_bc_model, _ = train_ppo_overcooked(
+    "cramped_room",
+    partner=PyTorchBCAgent(bc_train_model, bc_train_meta),
+    total_timesteps=48000,
+)
+```
+
+Run the PyTorch BC + PPO + official checkpoint test suite with:
+```bash
+python testing/pytorch_bc_ppo_test.py -v
+```
 ## Further Issues and questions ❓
 
 If you have issues or questions, you can contact [Micah Carroll](https://micahcarroll.github.io) at mdc@berkeley.edu.

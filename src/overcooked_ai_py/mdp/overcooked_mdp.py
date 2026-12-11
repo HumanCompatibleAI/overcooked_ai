@@ -2597,8 +2597,9 @@ class OvercookedGridworld(object):
                 player_{i}_features (length num_pots*10 + 28):
                     pi_orientation: length 4 one-hot-encoding of direction currently facing
                     pi_obj: length 4 one-hot-encoding of object currently being held (all 0s if no object held)
-                    pi_closest_{onion|tomato|dish|soup|serving|empty_counter}: (dx, dy) where dx = x dist to item, dy = y dist to item. (0, 0) if item is currently held
-                    pi_cloest_soup_n_{onions|tomatoes}: int value for number of this ingredient in closest soup
+                    pi_closest_{onion|tomato|dish|soup}: (dx, dy) where dx = x dist to item, dy = y dist to item. (0, 0) if item is currently held
+                    pi_closest_soup_n_{onions|tomatoes}: int value for number of this ingredient in closest soup (indices 16:18)
+                    pi_closest_{serving|empty_counter}: (dx, dy) to closest serving station (18:20) and empty counter (20:22)
                     pi_closest_pot_{j}_exists: {0, 1} depending on whether jth closest pot found. If 0, then all other pot features are 0. Note: can
                         be 0 even if there are more than j pots on layout, if the pot is not reachable by player i
                     pi_closest_pot_{j}_{is_empty|is_full|is_cooking|is_ready}: {0, 1} depending on boolean value for jth closest pot
@@ -2631,7 +2632,7 @@ class OvercookedGridworld(object):
             held_obj_name = held_obj.name if held_obj else "none"
             if held_obj_name == name:
                 obj = held_obj
-                feat_dict["p{}_closest_{}".format(i, name)] = (0, 0)
+                feat_dict["p{}_closest_{}".format(idx, name)] = (0, 0)
             else:
                 loc, deltas = self.get_deltas_to_closest_location(
                     player, locations, mlam
@@ -2648,8 +2649,10 @@ class OvercookedGridworld(object):
                         ingredients_cnt["onion"],
                         ingredients_cnt["tomato"],
                     )
-                feat_dict["p{}_closest_soup_n_onions".format(i)] = [num_onions]
-                feat_dict["p{}_closest_soup_n_tomatoes".format(i)] = [
+                feat_dict["p{}_closest_soup_n_onions".format(idx)] = [
+                    num_onions
+                ]
+                feat_dict["p{}_closest_soup_n_tomatoes".format(idx)] = [
                     num_tomatoes
                 ]
 
