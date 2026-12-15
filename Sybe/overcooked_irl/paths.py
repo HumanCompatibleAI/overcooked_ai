@@ -3,7 +3,7 @@ import config
 def next_run_dir(experiment):
     """Create and return experiments/<experiment>/run_XXXX"""
     if experiment not in config.EXPERIMENTS:
-        raise ValueError(f"Unknown experiment: {experiment}. Must be one of {config.EXPERIMENTS}")
+        raise ValueError(f"Unknown experiment: {experiment}. Must be one of {list(config.EXPERIMENTS)}")
     exp_dir = config.BASE_DIR / "experiments" / experiment
     numbers = [int(p.name[4:]) for p in exp_dir.glob("run_*") if p.name[4:].isdigit()]
     run_dir = exp_dir / f"run_{max(numbers, default=0) + 1:04d}"

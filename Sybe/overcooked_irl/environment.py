@@ -40,7 +40,9 @@ class OvercookedInterface:
         Returns:
             observations: Tuple containing the observations of both players.
         """
-        self.state = self.env.reset()
+        # OvercookedEnv.reset() returns None; it stores the start state on env.state
+        self.env.reset()
+        self.state = self.env.state
 
         return self.get_observations()
 

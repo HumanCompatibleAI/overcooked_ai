@@ -39,11 +39,8 @@ def parse_args():
 def main():
     args = parse_args()
     
-    agent_pair = create_agent_pair(args.experiment, args.experiment)
+    agent_pair = create_agent_pair(*config.EXPERIMENTS[args.experiment])
     trajectories = run_games(agent_pair, args.layout, args.horizon, args.num_games)
-    
-    print(list(trajectories.keys()))
-    print(trajectories["ep_states"][0])
 
     returns = trajectories["ep_returns"]
     print(f"Returns: {returns}  (mean: {returns.mean():.1f})")

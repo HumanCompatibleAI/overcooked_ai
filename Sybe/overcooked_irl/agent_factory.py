@@ -4,10 +4,13 @@ def create_agent(agent_type):
     if agent_type == "random":
         return RandomAgent(all_actions=True)
 
-    elif agent_type == "ddqn":
+    elif agent_type == "ddqn_baseline":
         raise NotImplementedError
 
-    elif agent_type == "curiosity":
+    elif agent_type == "independent_curiosity":
+        raise NotImplementedError
+
+    elif agent_type == "shared_curiosity":
         raise NotImplementedError
 
     else:
