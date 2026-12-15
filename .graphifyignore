@@ -1,0 +1,22 @@
+# Graphify's own generated output
+graphify-out/
+
+# Claude Code configuration and Graphify skill
+.claude/
+
+# Archived visualization prototypes
+Sybe/archive/
+
+# Generated experiment outputs
+Sybe/experiments/**/run_*/
+
+# Python cache
+**/__pycache__/
+*.pyc
+
+# Images and visual assets
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
