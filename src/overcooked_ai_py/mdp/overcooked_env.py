@@ -254,7 +254,7 @@ class OvercookedEnv(object):
         """
         assert not self.is_done()
         if joint_agent_action_info is None:
-            joint_agent_action_info = [{}, {}]
+            joint_agent_action_info = [{} for _ in range(self.mdp.num_players)]
         next_state, mdp_infos = self.mdp.get_state_transition(
             self.state, joint_action, display_phi, self.mp
         )
