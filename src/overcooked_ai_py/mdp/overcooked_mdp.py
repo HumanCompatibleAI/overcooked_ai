@@ -1246,6 +1246,12 @@ class OvercookedGridworld(object):
         )
 
     def copy(self):
+        # Pass the recipe settings on too, as the copy reconfigures Recipe
+        recipe_kwargs = {
+            k: v
+            for k, v in self.recipe_config.items()
+            if k not in ("all_orders", "num_items_for_soup")
+        }
         return OvercookedGridworld(
             terrain=self.terrain_mtx.copy(),
             start_player_positions=self.start_player_positions,
@@ -1253,6 +1259,11 @@ class OvercookedGridworld(object):
             rew_shaping_params=copy.deepcopy(self.reward_shaping_params),
             layout_name=self.layout_name,
             start_all_orders=self.start_all_orders,
+            num_items_for_soup=self.recipe_config["num_items_for_soup"],
+            order_bonus=self.order_bonus,
+            start_state=self.start_state,
+            old_dynamics=self.old_dynamics,
+            **recipe_kwargs,
         )
 
     @property
@@ -1264,6 +1275,7 @@ class OvercookedGridworld(object):
             "start_bonus_orders": self.start_bonus_orders,
             "rew_shaping_params": copy.deepcopy(self.reward_shaping_params),
             "start_all_orders": self.start_all_orders,
+            "old_dynamics": self.old_dynamics,
         }
 
     ##############

@@ -598,6 +598,23 @@ class TestGridworld(unittest.TestCase):
                 sparse_reward += sum(infos["sparse_reward_by_agent"])
             seed += 1
 
+    def test_copy_keeps_settings(self):
+        mdp = OvercookedGridworld.from_layout_name(
+            "old_dynamics_cook_test", old_dynamics=True
+        )
+        mdp_copy = mdp.copy()
+        self.assertTrue(mdp_copy.old_dynamics)
+        self.assertEqual(mdp_copy.start_state, mdp.start_state)
+        rebuilt = OvercookedGridworld.from_layout_name(**mdp.mdp_params)
+        self.assertTrue(rebuilt.old_dynamics)
+
+        # Copying must not reset the class-wide recipe settings
+        mdp = OvercookedGridworld.from_layout_name("long_cook_time")
+        recipe = Recipe(("onion",) * 3)
+        expected = (recipe.time, recipe.value)
+        mdp.copy()
+        self.assertEqual((recipe.time, recipe.value), expected)
+
     def test_four_player_mdp(self):
         try:
             OvercookedGridworld.from_layout_name("multiplayer_schelling")
