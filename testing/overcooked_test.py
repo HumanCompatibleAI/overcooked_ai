@@ -1233,6 +1233,12 @@ class TestOvercookedEnvironment(unittest.TestCase):
             ),
         )
 
+    def test_four_player_env_step_without_agent_infos(self):
+        mdp = OvercookedGridworld.from_layout_name("multiplayer_schelling")
+        env = OvercookedEnv.from_mdp(mdp, horizon=16, info_level=0)
+        _, _, _, info = env.step((stay,) * mdp.num_players)
+        self.assertEqual(info["agent_infos"], [{}] * mdp.num_players)
+
     def test_display(self):
         mdp0 = OvercookedGridworld.from_layout_name("cramped_room")
         mdp_fn = lambda _ignored: mdp0
