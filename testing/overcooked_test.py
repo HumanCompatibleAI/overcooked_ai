@@ -562,6 +562,18 @@ class TestGridworld(unittest.TestCase):
         soup_old = new_state_o.get_object((2, 0))
         self.assertTrue(soup_old.is_cooking)
 
+    def test_tomato_dispenser_pickup_events(self):
+        mdp = OvercookedGridworld.from_layout_name("cramped_room_tomato")
+        # Player 1 faces the tomato dispenser at (4, 1)
+        state = OvercookedState(
+            [P((1, 2), n), P((3, 1), e)], {}, all_orders=mdp.start_all_orders
+        )
+        new_state, infos = mdp.get_state_transition(state, [stay, interact])
+        self.assertEqual(new_state.players[1].get_object().name, "tomato")
+        events = infos["event_infos"]
+        self.assertEqual(events["tomato_pickup"], [False, True])
+        self.assertEqual(events["useful_tomato_pickup"], [False, True])
+
     def test_mdp_serialization(self):
         # Where to store serialized states -- will be overwritten each timestep
         dummy_path = os.path.join(
