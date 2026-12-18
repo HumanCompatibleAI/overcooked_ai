@@ -4,6 +4,7 @@ import os
 import shutil
 import unittest
 from math import factorial
+from unittest.mock import patch
 
 import gymnasium
 import numpy as np
@@ -429,6 +430,20 @@ class TestGridworld(unittest.TestCase):
             expected_start_state,
             "\n" + str(actual_start_state) + "\n" + str(expected_start_state),
         )
+
+    def test_start_state_layouts_load_before_recipe_config(self):
+        # e.g. the first layout loaded in a new process
+        layouts = [
+            "tutorial_1",
+            "old_dynamics_cook_test",
+            "old_dynamics_put_test",
+        ]
+        for layout in layouts:
+            with patch.object(Recipe, "_configured", False):
+                mdp = OvercookedGridworld.from_layout_name(layout)
+            self.assertIsInstance(
+                mdp.get_standard_start_state(), OvercookedState
+            )
 
     def test_actions(self):
         bad_state = OvercookedState(

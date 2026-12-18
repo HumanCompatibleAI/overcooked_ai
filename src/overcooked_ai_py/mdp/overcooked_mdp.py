@@ -1110,9 +1110,12 @@ class OvercookedGridworld(object):
         all_orders: List of all available order dicts the players can make, defaults to all possible recipes if empy list provided
         num_items_for_soup: Maximum number of ingredients that can be placed in a soup
         order_bonus: Multiplicative factor for serving a bonus recipe
-        start_state: Default start state returned by get_standard_start_state
+        start_state: Default start state returned by get_standard_start_state (an OvercookedState or its dict form)
         """
         self._configure_recipes(start_all_orders, num_items_for_soup, **kwargs)
+        # Recipes must be configured before a start state dict can be loaded
+        if isinstance(start_state, dict):
+            start_state = OvercookedState.from_dict(start_state)
         self.start_all_orders = (
             [r.to_dict() for r in Recipe.ALL_RECIPES]
             if not start_all_orders
@@ -1160,10 +1163,6 @@ class OvercookedGridworld(object):
         grid = base_layout_params["grid"]
         del base_layout_params["grid"]
         base_layout_params["layout_name"] = layout_name
-        if "start_state" in base_layout_params:
-            base_layout_params["start_state"] = OvercookedState.from_dict(
-                base_layout_params["start_state"]
-            )
 
         # Clean grid
         grid = [layout_row.strip() for layout_row in grid.split("\n")]
