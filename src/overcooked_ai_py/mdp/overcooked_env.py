@@ -791,7 +791,11 @@ class Overcooked(gymnasium.Env):
     NOTE: The index of the main agent (as gym envs are 'single-agent') in the mdp is randomized at each reset
      of the environment, and is kept track of by the self.agent_idx attribute. This means that it is necessary
      to pass on this information in the output to know for which agent index featurizations should be made for
-     other agents.
+     other agents. Pass randomize_agent_idx=False to always use index 0 instead.
+
+    NOTE: Unlike the action passed to step and the 'both_agent_obs' observation, the per-agent entries of the info
+     dict returned by step (e.g. sparse_r_by_agent and shaped_r_by_agent) are in mdp order. info["policy_agent_idx"]
+     gives the index of the main agent's entry.
 
     For example, say one is training A0 paired with A1, and A1 takes a custom state featurization.
     Then in the runner.py loop in OpenAI Baselines, we will get the lossless encodings of the state,
@@ -804,10 +808,17 @@ class Overcooked(gymnasium.Env):
     # gym checks for the action space and obs space while initializing the env and throws an error if none exists
     # custom_init after __init__ no longer works
     # might as well move all the initilization into the actual __init__
-    def __init__(self, base_env, featurize_fn, baselines_reproducible=False):
+    def __init__(
+        self,
+        base_env,
+        featurize_fn,
+        baselines_reproducible=False,
+        randomize_agent_idx=True,
+    ):
         """
         base_env: OvercookedEnv
         featurize_fn(mdp, state): fn used to featurize states returned in the 'both_agent_obs' field
+        randomize_agent_idx: if True, the main agent's index in the mdp is random at each reset, else it is 0
 
         Example creating a gym env:
 
@@ -828,6 +839,7 @@ class Overcooked(gymnasium.Env):
             np.random.seed(0)
         self.base_env = base_env
         self.featurize_fn = featurize_fn
+        self.randomize_agent_idx = randomize_agent_idx
         self.observation_space = self._setup_observation_space()
         self.action_space = gymnasium.spaces.Discrete(len(Action.ALL_ACTIONS))
         self.reset()
@@ -895,7 +907,9 @@ class Overcooked(gymnasium.Env):
         """
         self.base_env.reset()
         self.mdp = self.base_env.mdp
-        self.agent_idx = np.random.choice([0, 1])
+        self.agent_idx = (
+            np.random.choice([0, 1]) if self.randomize_agent_idx else 0
+        )
         ob_p0, ob_p1 = self.featurize_fn(self.base_env.state)
 
         if self.agent_idx == 0:

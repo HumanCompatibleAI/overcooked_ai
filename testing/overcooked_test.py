@@ -27,6 +27,7 @@ from overcooked_ai_py.mdp.layout_generator import (
 )
 from overcooked_ai_py.mdp.overcooked_env import (
     DEFAULT_ENV_PARAMS,
+    Overcooked,
     OvercookedEnv,
 )
 from overcooked_ai_py.mdp.overcooked_mdp import (
@@ -1502,6 +1503,18 @@ class TestGymEnvironment(unittest.TestCase):
             env.observation_space.shape,
             self.base_mdp.get_featurize_state_shape(),
         )
+
+    def test_fixed_agent_idx(self):
+        env = Overcooked(
+            base_env=self.env,
+            featurize_fn=self.env.lossless_state_encoding_mdp,
+            randomize_agent_idx=False,
+        )
+        for _ in range(10):
+            env.reset()
+            self.assertEqual(env.agent_idx, 0)
+        _, _, _, info = env.step((0, 0))
+        self.assertEqual(info["policy_agent_idx"], 0)
 
     # TODO: write more tests here
 
