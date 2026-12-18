@@ -7,7 +7,7 @@ name = "overcooked_ai"
 version = "2.0.0"
 description = "Cooperative multi-agent environment based on Overcooked"
 readme = "README.md"
-requires-python = ">=3.10,<3.11"
+requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Micah Carroll", email = "mdc@berkeley.edu" }]
 urls = { homepage = "https://github.com/HumanCompatibleAI/overcooked_ai" }
@@ -16,11 +16,10 @@ dependencies = [
     "dill",
     "gymnasium",
     "ipywidgets",
-    "numpy<2",
+    "numpy",
     "opencv-python",
     "pygame",
     "scipy",
-    "setuptools>=77.0.3",
     "tqdm",
 ]
 
@@ -33,6 +32,8 @@ harl = [
     "tensorflow[and-cuda]==2.19.0",
     "wandb",
     "gym",
+    # ray 2.2 imports pkg_resources at runtime
+    "setuptools>=77.0.3",
 ]
 
 [project.scripts]
