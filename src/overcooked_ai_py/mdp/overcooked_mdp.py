@@ -275,9 +275,7 @@ class Recipe:
                 "'recipe_times' incompatible with '<ingredient>_time'"
             )
         if "recipe_times" in conf and "cook_time" in conf:
-            raise ValueError(
-                "'delivery_reward' incompatible with 'recipe_times'"
-            )
+            raise ValueError("'cook_time' incompatible with 'recipe_times'")
 
         # recipe_ lists and orders compatibility
         if "recipe_values" in conf:
@@ -2388,7 +2386,7 @@ class OvercookedGridworld(object):
         """Featurizes a OvercookedState object into a stack of boolean masks that are easily readable by a CNN"""
         assert (
             self.num_players == 2
-        ), "Functionality has to be added to support encondings for > 2 players"
+        ), "Lossless state encoding only supports 2 players"
         assert type(debug) is bool
         base_map_features = [
             "pot_loc",
